@@ -109,10 +109,11 @@
   .theirs{margin:16px 0 12px;padding-top:10px;border-top:2px dashed var(--gold);text-align:left}
   .theirs h2{text-align:center}
   .giftbox{display:block;width:110px;height:110px;margin:12px auto 4px;color:var(--berry);overflow:visible;transform-origin:50% 90%}
-  .rolling .giftbox{animation:shake .16s linear infinite,swell 2.8s cubic-bezier(.5,0,1,1) forwards}
+  .rolling .giftbox{animation:shake .16s linear infinite,swell 2.7s cubic-bezier(.5,0,1,1) forwards}
   @keyframes shake{0%,100%{rotate:-7deg}50%{rotate:7deg}}
   @keyframes swell{to{scale:1.45}}
   @media (prefers-reduced-motion:reduce){.rolling .giftbox{animation:none}}
+  .reveal{transform:none}
 </style>
 
 </head>
@@ -284,24 +285,10 @@
     if(me.is_test) return false;
     try{return localStorage.getItem('ss-vu-'+token)===me.receiver;}catch(e){return false;}
   }
-  /* roulement de tambour puis boum, synthétisés : aucun fichier son */
-  function drumroll(sec){
-    try{
-      var A=window.AudioContext||window.webkitAudioContext; audio=new A(); if(audio.resume) audio.resume();
-      var a=audio, t0=a.currentTime+.05, noise=a.createBuffer(1,a.sampleRate*1.5,a.sampleRate), d=noise.getChannelData(0);
-      for(var i=0;i<d.length;i++) d[i]=Math.random()*2-1;
-      var hit=function(t,vol,len,type,freq){
-        var s=a.createBufferSource(), fl=a.createBiquadFilter(), g=a.createGain(); s.buffer=noise; fl.type=type; fl.frequency.value=freq;
-        g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+len); s.connect(fl); fl.connect(g); g.connect(a.destination); s.start(t); s.stop(t+len);
-      };
-      for(var t=0;t<sec;t+=.048) hit(t0+t,.12+.45*t/sec,.07,'bandpass',900+Math.random()*500);
-      var o=a.createOscillator(), g=a.createGain(), end=t0+sec;
-      o.frequency.setValueAtTime(150,end); o.frequency.exponentialRampToValueAtTime(40,end+.5);
-      g.gain.setValueAtTime(.9,end); g.gain.exponentialRampToValueAtTime(.001,end+.7); o.connect(g); g.connect(a.destination); o.start(end); o.stop(end+.7);
-      hit(end,.5,1.4,'highpass',5000);
-    }catch(e){}
-  }
-  function hush(){clearTimeout(timer); timer=0; if(audio){try{audio.close();}catch(e){} audio=null;}}
+  /* roulement de tambour enregistré (CC0), coup de cymbale à 2,7 s */
+  var HIT=2700;
+  function drum(){if(!audio){audio=new Audio('tambour.wav'); audio.preload='auto';} return audio;}
+  function hush(){clearTimeout(timer); timer=0; if(audio){audio.onplaying=null; audio.pause(); audio=null;}}
   function reset(){hush(); $('result').classList.remove('rolling'); ['loadCard','codeCard','result','wishCard','retry'].forEach(function(i){show(i,false);});
     $('result').textContent=''; $('myWishes').textContent=''; $('wishForm').reset(); say('wMsg'); say('tokErr');}
   function invalid(){reset(); show('codeCard',true); say('tokErr','Ce lien n’est pas valide. Vérifie que tu l’as ouvert en entier.','err');}
@@ -347,13 +334,17 @@
     var g=el('div'); g.innerHTML='<svg class="giftbox" viewBox="0 -4 40 44" aria-hidden="true" style="color:#c3262e"><use href="#gift"/></svg>'; box.appendChild(g);
     var msg=el('p','','Ton Secret Santa est prêt…'); box.appendChild(msg);
     var b=el('button','btn wide','Découvrir à qui j’offre un cadeau'); b.type='button'; b.id='reveal'; box.appendChild(b);
+    drum();
     b.onclick=function(){
-      var t=token, sec=2.8; b.classList.add('hidden'); msg.textContent='Roulement de tambour… 🥁'; box.classList.add('rolling'); drumroll(sec);
-      timer=setTimeout(function(){
+      var t=token, a=drum(); b.classList.add('hidden'); msg.textContent='Roulement de tambour… 🥁'; box.classList.add('rolling');
+      function boom(){
         timer=0; shown=t+'|'+me.receiver;
         if(!me.is_test){try{localStorage.setItem('ss-vu-'+t,me.receiver);}catch(e){}}
         paint1(me); if(window.__confetti) window.__confetti(); open(t,true);
-      },sec*1000);
+      }
+      timer=setTimeout(boom,HIT);
+      a.onplaying=function(){a.onplaying=null; if(timer){clearTimeout(timer); timer=setTimeout(boom,HIT-a.currentTime*1000);}};
+      a.currentTime=0; var p=a.play(); if(p) p.catch(function(){});
     };
   }
   /* quiet : rafraîchissement au retour sur la page, sans effacer la saisie ni relancer les confettis */
