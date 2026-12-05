@@ -463,7 +463,7 @@
 })();
 </script>
 <script>
-/* Mamie en traîneau : traverse l'écran à l'ouverture puis de temps en temps. Ne bloque aucun clic. */
+/* Mamie en traîneau : traverse l'écran à l'ouverture puis de temps en temps, trois passages à tour de rôle. Ne bloque aucun clic. */
 (function(){
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   function renne(x,y,d,nez){
@@ -509,20 +509,25 @@
     '</svg>';
   var css='#traineau{position:fixed;left:0;top:0;width:min(94vw,520px);z-index:40;pointer-events:none;visibility:hidden;filter:drop-shadow(0 8px 8px #0008)}'+
     '#traineau svg{display:block;width:100%;height:auto;overflow:visible}'+
-    '#traineau.vol{visibility:visible;animation:vol 7.5s linear forwards}'+
-    '@keyframes vol{0%{transform:translate(-105%,calc(100vh - 210px)) rotate(-12deg)}28%{transform:translate(calc(50vw - 72%),calc(60vh - 6px)) rotate(-9deg)}72%{transform:translate(calc(50vw - 26%),calc(39vh + 101px)) rotate(-11deg)}100%{transform:translate(105vw,300px) rotate(-14deg)}}'+
+    '#traineau.vol{visibility:visible;animation:7.5s linear forwards}'+
+    '#traineau.v1{animation-name:montee}#traineau.v2{animation-name:retour}#traineau.v3{animation-name:salto;animation-duration:8s}'+
+    '@keyframes montee{0%{transform:translate(-105%,calc(100vh - 210px)) rotate(-12deg)}28%{transform:translate(calc(50vw - 72%),calc(60vh - 6px)) rotate(-9deg)}72%{transform:translate(calc(50vw - 26%),calc(39vh + 101px)) rotate(-11deg)}100%{transform:translate(105vw,300px) rotate(-14deg)}}'+
+    '@keyframes retour{0%{transform:translate(105vw,300px) rotate(-14deg)}28%{transform:translate(calc(50vw - 28%),calc(39vh + 101px)) rotate(-11deg)}72%{transform:translate(calc(50vw - 74%),calc(60vh - 6px)) rotate(-9deg)}100%{transform:translate(-105%,calc(100vh - 210px)) rotate(-12deg)}}'+
+    /* en sens inverse : dessin retourné, mais pas le visage */
+    '#traineau.v2 svg{transform:scaleX(-1)}#traineau.v2 svg image{transform-box:fill-box;transform-origin:center;transform:scaleX(-1)}'+
+    '@keyframes salto{0%{transform:translate(-105%,calc(max(350px,calc(100vh - 300px)) + 30px)) rotate(0deg) scale(.7)}32%{transform:translate(calc(50vw - 50% + 0px),calc(max(350px,calc(100vh - 300px)) - 0px)) rotate(0deg) scale(.7)}40%{transform:translate(calc(50vw - 50% + 45px),calc(max(350px,calc(100vh - 300px)) - 45px)) rotate(-90deg) scale(.7)}48%{transform:translate(calc(50vw - 50% + 0px),calc(max(350px,calc(100vh - 300px)) - 90px)) rotate(-180deg) scale(.7)}56%{transform:translate(calc(50vw - 50% + -45px),calc(max(350px,calc(100vh - 300px)) - 45px)) rotate(-270deg) scale(.7)}64%{transform:translate(calc(50vw - 50% + 0px),calc(max(350px,calc(100vh - 300px)) - 0px)) rotate(-360deg) scale(.7)}100%{transform:translate(105vw,calc(max(350px,calc(100vh - 300px)) - 40px)) rotate(-370deg) scale(.7)}}'+
     '#traineau .coucou{animation:coucou .62s ease-in-out infinite alternate}@keyframes coucou{from{transform:rotate(-22deg)}to{transform:rotate(12deg)}}'+
     '#traineau .galop{animation:galop .5s ease-in-out infinite alternate}@keyframes galop{from{transform:translateY(-4px)}to{transform:translateY(4px)}}'+
     '#traineau .patte{transform-box:fill-box;transform-origin:50% 0;animation:patte .5s ease-in-out infinite alternate}#traineau .patte.b{animation-direction:alternate-reverse}@keyframes patte{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}';
   var st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
   var box=document.createElement('div'); box.id='traineau'; box.setAttribute('aria-hidden','true'); box.innerHTML=svg; document.body.appendChild(box);
-  box.addEventListener('animationend',function(e){if(e.target===box) box.classList.remove('vol');});
-  var next=0;
+  box.addEventListener('animationend',function(e){if(e.target===box) box.className='';});
+  var next=0, tour=0;
   function plan(ms){clearTimeout(next); next=setTimeout(passe,ms);}
   /* jamais pendant le roulement de tambour, ni dans l'espace organisateur, ni onglet caché */
   function libre(){return document.visibilityState==='visible'&&location.hash!=='#admin'&&!document.querySelector('.rolling');}
-  function passe(){ if(libre()){box.classList.remove('vol'); void box.offsetWidth; box.classList.add('vol'); plan(window.__traineauDelai||45000);} else plan(8000); }
-  document.addEventListener('click',function(e){if(e.target&&(e.target.id==='reveal'||(e.target.getAttribute&&e.target.getAttribute('href')==='#admin'))) box.classList.remove('vol');},true);
+  function passe(){ if(libre()){box.className=''; void box.offsetWidth; box.className='vol v'+(tour++%3+1); plan(window.__traineauDelai||30000);} else plan(8000); }
+  document.addEventListener('click',function(e){if(e.target&&(e.target.id==='reveal'||(e.target.getAttribute&&e.target.getAttribute('href')==='#admin'))) box.className='';},true);
   plan(1200);
 })();
 </script>
