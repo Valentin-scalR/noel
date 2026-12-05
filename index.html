@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secret Santa</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  /* Une nuit de décembre : sapin profond, papier crème, or et rouge baie. Guirlande en haut, neige en fond. */
+  :root{
+    --night:#0b2a21; --night-2:#14402f; --paper:#fff8ec; --ink:#2b1c18; --muted:#7a675c;
+    --gold:#f0b94d; --berry:#c3262e; --pine:#1d5a3c; --line:#ecd9b8;
+    --display:"Mountains of Christmas","Georgia",serif; --body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--night)}
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;color:var(--paper);font:16px/1.55 var(--body);
+    background:radial-gradient(120% 80% at 50% 0%,var(--night-2) 0%,var(--night) 70%) fixed}
+  #snow,#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+  #snow{z-index:0}#confetti{z-index:50}
+  .lights{position:relative;z-index:1;height:30px;
+    background:
+      radial-gradient(circle at 15px 17px,var(--berry) 6px,transparent 7px),
+      radial-gradient(circle at 45px 17px,var(--gold) 6px,transparent 7px),
+      radial-gradient(circle at 75px 17px,#62c48f 6px,transparent 7px),
+      radial-gradient(circle at 105px 17px,#7db7ff 6px,transparent 7px),
+      linear-gradient(#000a,#000a) 0 4px/100% 2px no-repeat;
+    background-size:120px 30px,120px 30px,120px 30px,120px 30px,100% 100%;
+    filter:drop-shadow(0 0 5px rgba(240,185,77,.55));animation:twinkle 2.6s ease-in-out infinite alternate}
+  @keyframes twinkle{from{filter:drop-shadow(0 0 3px rgba(240,185,77,.35)) brightness(.85)}to{filter:drop-shadow(0 0 8px rgba(240,185,77,.8)) brightness(1.15)}}
+  main{position:relative;z-index:2;width:100%;max-width:640px;margin:0 auto;padding:18px 16px 0;flex:1;display:flex;flex-direction:column}
+  .hero{text-align:center;padding:6px 0 34px}
+  .coin{position:relative;width:90px;height:120px;margin:34px auto 22px;filter:drop-shadow(0 0 10px rgba(240,185,77,.75))}
+  .coin-in{position:absolute;inset:0;animation:spin 6s linear infinite}
+  .coin img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .coin img.b{display:none}
+  .hat{position:absolute;left:-5px;top:-27px;width:100px;height:72px;pointer-events:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  h1{font:700 clamp(40px,11vw,60px)/1 var(--display);color:var(--gold);margin:6px 0 16px;text-wrap:balance;text-shadow:0 2px 0 #0007}
+  .sub{color:#e9dcc2;margin:0;line-height:1.6}
+  .tabs{display:flex;gap:6px;padding:5px;margin:0 0 16px;background:#0006;border:1px solid #ffffff1f;border-radius:999px}
+  .tab{flex:1;padding:10px 12px;border:0;background:transparent;color:#e9dcc2;border-radius:999px;font:800 15px var(--body);cursor:pointer;transition:background .2s,color .2s}
+  .tab.on{background:var(--gold);color:#3a2300}
+  .tab:focus-visible,.btn:focus-visible,.x:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .card{position:relative;background:var(--paper);color:var(--ink);border-radius:18px;padding:18px 18px 20px;margin-bottom:16px;
+    box-shadow:0 10px 30px #0006,inset 0 0 0 1px var(--line)}
+  .card::before{content:"";position:absolute;left:18px;right:18px;top:0;height:5px;border-radius:0 0 6px 6px;
+    background:repeating-linear-gradient(90deg,var(--berry) 0 18px,var(--pine) 18px 36px)}
+  h2{font:700 24px/1.15 var(--display);color:var(--pine);margin:6px 0 10px}
+  label{display:block;font-size:14px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+  input,select,textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit}
+  textarea{min-height:90px;resize:vertical}
+  button{font:inherit;cursor:pointer}
+  .btn{background:var(--berry);color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:800;box-shadow:0 3px 0 #7d1319;transition:transform .08s,box-shadow .08s}
+  .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #7d1319}
+  .btn.alt{background:transparent;color:var(--pine);border:1.5px solid var(--pine);box-shadow:none}
+  .btn.green{background:var(--pine);box-shadow:0 3px 0 #0f3523}
+  .btn.sm{padding:7px 12px;font-size:14px}
+  .row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  .row>*{min-width:0}
+  .x{background:transparent;border:0;color:var(--muted);font-size:22px;padding:4px 8px;border-radius:8px}
+  .hint{font-size:13.5px;color:var(--muted);margin:0 0 10px}
+  .err{color:var(--berry);font-weight:800}
+  .ok{color:var(--pine);font-weight:800}
+  .reveal{text-align:center;padding:36px 16px 26px;border:2px dashed var(--gold);background:linear-gradient(#fffdf6,var(--paper));transform:rotate(-1deg)}
+  .reveal::after{content:"";position:absolute;top:12px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--night);box-shadow:inset 0 0 0 3px var(--gold)}
+  .reveal p{margin:6px 0}
+  .big{font:700 clamp(40px,12vw,58px)/1.05 var(--display);color:var(--berry);margin:10px 0;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+  .tok{font:12.5px/1.5 ui-monospace,Menlo,monospace;word-break:break-all;background:#fff;border:1.5px dashed var(--gold);border-radius:10px;padding:10px;margin:8px 0}
+  .person{border-top:1px dashed var(--line);padding-top:12px;margin-top:14px}
+  .hidden{display:none !important}
+  .chk{display:flex;gap:8px;align-items:center;margin:8px 0;color:var(--ink);font-size:15px;font-weight:600}
+  .chk input{width:auto;accent-color:var(--pine)}
+  #tokIn{font:600 16px ui-monospace,Menlo,monospace;border:2px solid var(--gold)}
+  #goTok{width:100%;font-size:17px;padding:14px 18px}
+  .ghost{display:block;width:fit-content;margin:0 auto;padding:4px 18px;color:#fff;opacity:.18;text-decoration:none;font-size:18px;line-height:1}
+  .ghost:hover,.ghost:focus-visible{opacity:.7}
+  .back{display:inline-block;margin:0 0 14px;color:var(--gold);font-weight:800;text-decoration:none}
+  .back:hover{text-decoration:underline}
+  .bunting{position:relative;z-index:1;height:30px;margin-top:-2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='30'%3E%3Cpath d='M0 3Q60 13 120 3' fill='none' stroke='%23ffffff66' stroke-width='1.5'/%3E%3Cpolygon points='5,4.7 25,4.7 15,22' fill='%23c3262e'/%3E%3Cpolygon points='35,7.2 55,7.2 45,25' fill='%23f0b94d'/%3E%3Cpolygon points='65,7.2 85,7.2 75,25' fill='%2362c48f'/%3E%3Cpolygon points='95,4.7 115,4.7 105,22' fill='%237db7ff'/%3E%3C/svg%3E") repeat-x center top;filter:drop-shadow(0 2px 2px #0005)}
+  .hero{position:relative}
+  .bauble{position:absolute;top:-6px;height:auto;transform-origin:50% 0;animation:swing 3.4s ease-in-out infinite alternate;filter:drop-shadow(0 4px 4px #0006)}
+  .bauble.b1{left:2%;width:34px;color:var(--berry)}
+  .bauble.b2{left:14%;width:26px;color:var(--gold);animation-delay:-1.2s;top:6px}
+  .bauble.b3{right:14%;width:26px;color:#62c48f;animation-delay:-.6s;top:6px}
+  .bauble.b4{right:2%;width:34px;color:#7db7ff;animation-delay:-1.9s}
+  @keyframes swing{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+  .scene{position:relative;z-index:2;margin:-30px -16px 0;padding-top:0;pointer-events:none}
+  .ground{position:relative;z-index:2;flex:1 0 0;margin:-1px -16px 0;background:#f0e6d2}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .scene svg{display:block;width:100%;height:auto}
+  @media (prefers-reduced-motion:reduce){.bauble{animation:none}.coin-in{animation:none}.lights{animation:none}.big{animation:none}}
+  .wishes{list-style:none;margin:0 0 6px;padding:0;text-align:left}
+  .wishes li{display:flex;gap:8px;align-items:flex-start;border-top:1px dashed var(--line);padding:9px 0}
+  .wishes li>div{flex:1;min-width:0;overflow-wrap:anywhere}
+  .wishes b{display:block}
+  .wishes small{display:block;color:var(--muted);font-size:13.5px;white-space:pre-wrap}
+  .wide{width:100%;margin-top:12px;font-size:17px;padding:14px 18px}
+  .btn:disabled{opacity:.55;cursor:default}
+  a.btn{display:inline-block;text-decoration:none}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .who{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .theirs{margin:16px 0 12px;padding-top:10px;border-top:2px dashed var(--gold);text-align:left}
+  .theirs h2{text-align:center}
+</style>
+
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="lights" aria-hidden="true"></div>
+<div class="bunting" aria-hidden="true"></div>
+<main>
+  <header class="hero"><svg class="bauble b1" viewBox="0 0 40 90" aria-hidden="true"><line x1="20" y1="0" x2="20" y2="30" stroke="#d9c58a" stroke-width="1.6"/><rect x="14.5" y="28" width="11" height="9" rx="2" fill="#e9b44c"/><circle cx="20" cy="58" r="21" fill="currentColor"/><path d="M6 56Q20 47 34 56" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none"/><ellipse cx="12" cy="50" rx="4" ry="7" fill="#fff" fill-opacity=".38" transform="rotate(25 12 50)"/></svg><svg class="bauble b2" viewBox="0 0 40 90" aria-hidden="true"><line x1="20" y1="0" x2="20" y2="30" stroke="#d9c58a" stroke-width="1.6"/><rect x="14.5" y="28" width="11" height="9" rx="2" fill="#e9b44c"/><circle cx="20" cy="58" r="21" fill="currentColor"/><path d="M6 56Q20 47 34 56" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none"/><ellipse cx="12" cy="50" rx="4" ry="7" fill="#fff" fill-opacity=".38" transform="rotate(25 12 50)"/></svg><svg class="bauble b3" viewBox="0 0 40 90" aria-hidden="true"><line x1="20" y1="0" x2="20" y2="30" stroke="#d9c58a" stroke-width="1.6"/><rect x="14.5" y="28" width="11" height="9" rx="2" fill="#e9b44c"/><circle cx="20" cy="58" r="21" fill="currentColor"/><path d="M6 56Q20 47 34 56" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none"/><ellipse cx="12" cy="50" rx="4" ry="7" fill="#fff" fill-opacity=".38" transform="rotate(25 12 50)"/></svg><svg class="bauble b4" viewBox="0 0 40 90" aria-hidden="true"><line x1="20" y1="0" x2="20" y2="30" stroke="#d9c58a" stroke-width="1.6"/><rect x="14.5" y="28" width="11" height="9" rx="2" fill="#e9b44c"/><circle cx="20" cy="58" r="21" fill="currentColor"/><path d="M6 56Q20 47 34 56" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none"/><ellipse cx="12" cy="50" rx="4" ry="7" fill="#fff" fill-opacity=".38" transform="rotate(25 12 50)"/></svg>
+    <div class="coin" aria-hidden="true"><div class="coin-in"><img src="mamie.png" alt=""><img class="b" src="mamie.png" alt=""><svg class="hat" viewBox="0 0 100 72" aria-hidden="true">
+  <path d="M7 52C8 26 33 8 57 10C73 11 90 25 95 52Z" fill="#c3262e"/>
+  <path d="M57 10C73 11 90 25 95 52L78 52C76 30 68 16 57 10Z" fill="#8f1a20" fill-opacity=".55"/>
+  <path d="M20 40C26 26 38 17 52 14" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <rect x="1" y="44" width="98" height="22" rx="11" fill="#fffdf6"/>
+  <g fill="#fffdf6"><circle cx="12" cy="45" r="7"/><circle cx="30" cy="43" r="7"/><circle cx="50" cy="43" r="7"/><circle cx="70" cy="43" r="7"/><circle cx="88" cy="45" r="7"/></g>
+  <rect x="1" y="58" width="98" height="8" rx="4" fill="#e6dcc6" fill-opacity=".7"/>
+  <circle cx="60" cy="9" r="9" fill="#fffdf6"/><circle cx="57" cy="6" r="3" fill="#fff"/>
+</svg></div></div>
+    <h1>Secret Santa</h1>
+    <p class="sub">Le tirage au sort de la famille. Chacun découvre à qui il offre un cadeau.</p>
+  </header>
+
+  <!-- PARTICIPANT -->
+  <section id="viewP">
+    <div class="card hidden" id="loadCard"><p id="loadMsg" style="margin:6px 0;text-align:center">Chargement…</p><button class="btn wide hidden" id="retry" type="button">Réessayer</button></div>
+    <form class="card hidden" id="codeCard">
+      <h2>Ouvre ton lien personnel</h2>
+      <p class="hint" id="codeHint">Touche le lien reçu en message privé. S'il ne marche pas, colle-le ici.</p>
+      <label for="tokIn" class="sr">Lien personnel</label>
+      <input id="tokIn" type="text" placeholder="Colle ton lien ici" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="btn wide" id="goTok">Découvrir mon tirage</button>
+      <div id="tokErr" class="err" role="alert" style="margin-top:10px"></div>
+    </form>
+    <div id="result" class="card reveal hidden" aria-live="polite"></div>
+    <div class="card hidden" id="wishCard">
+      <h2>Ma liste au Père Noël</h2>
+      <p class="hint">Facultatif. Ajoute des idées quand tu veux, et reviens en ajouter d'autres les jours suivants. La personne qui t'offre un cadeau les verra.</p>
+      <ul class="wishes" id="myWishes"></ul>
+      <form id="wishForm">
+        <label for="wText">Mon idée</label>
+        <input id="wText" maxlength="200" placeholder="Un livre, une écharpe…" autocomplete="off" required>
+        <label for="wNotes">Tailles, couleurs, ce que je ne veux pas (facultatif)</label>
+        <textarea id="wNotes" maxlength="500" style="min-height:64px"></textarea>
+        <button class="btn wide" id="wAdd">Ajouter à ma liste</button>
+        <div id="wMsg" role="status" style="margin-top:8px"></div>
+      </form>
+    </div>
+    <a class="ghost" href="#admin" aria-label="Espace organisateur">·</a>
+  </section>
+
+  <!-- ORGANISATEUR -->
+  <section id="viewO" class="hidden">
+    <a class="back" href="#">← Retour à l'accueil</a>
+    <form class="card" id="loginCard">
+      <h2>Espace organisateur</h2>
+      <label for="secret">Mot de passe organisateur</label>
+      <input id="secret" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required>
+      <button class="btn wide">Entrer</button>
+      <div id="loginErr" class="err" role="alert" style="margin-top:10px"></div>
+    </form>
+    <div id="admin" class="hidden">
+      <div class="card">
+        <h2>Le tirage</h2>
+        <p id="drawState"></p>
+        <button class="btn green wide" id="draw" type="button">Lancer le tirage</button>
+        <div id="drawMsg" role="status" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h2>Les liens à envoyer</h2>
+        <p class="hint">Chacun en message privé, jamais dans le groupe. N'ouvre pas les liens des autres : tu verrais leur tirage.</p>
+        <div id="people"></div>
+      </div>
+      <details class="card">
+        <summary><b>Ajouter une personne</b></summary>
+        <form id="addForm">
+          <label for="newName">Prénom</label>
+          <input id="newName" maxlength="40" required>
+          <label for="partner">En couple avec (ils ne se tireront pas)</label>
+          <select id="partner"></select>
+          <button class="btn alt wide">Ajouter</button>
+          <div id="addMsg" role="status" style="margin-top:8px"></div>
+        </form>
+      </details>
+      <div class="card">
+        <h2>Liens d'essai</h2>
+        <p class="hint">Hors du vrai tirage : deux personnes d'essai s'offrent un cadeau l'une à l'autre.</p>
+        <div id="tests"></div>
+      </div>
+    </div>
+  </section>
+<div class="scene" aria-hidden="true">
+<svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="tree" viewBox="0 0 60 84">
+      <rect x="24" y="66" width="12" height="14" fill="#6b4423"/>
+      <polygon points="30,14 52,40 8,40" fill="#2f7a52"/>
+      <polygon points="30,28 56,58 4,58" fill="#26694a"/>
+      <polygon points="30,44 60,76 0,76" fill="#1d5a3c"/>
+      <polygon points="30,0 33,9 42,9 35,14 38,23 30,18 22,23 25,14 18,9 27,9" fill="#f0b94d"/>
+      <circle cx="22" cy="36" r="2.6" fill="#c3262e"/><circle cx="38" cy="50" r="2.6" fill="#f0b94d"/>
+      <circle cx="18" cy="62" r="2.6" fill="#7db7ff"/><circle cx="42" cy="66" r="2.6" fill="#c3262e"/>
+    </symbol>
+    <symbol id="snowman" viewBox="0 -16 70 118">
+      <line x1="20" y1="44" x2="2" y2="30" stroke="#6b4423" stroke-width="3" stroke-linecap="round"/>
+      <line x1="50" y1="44" x2="68" y2="28" stroke="#6b4423" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="35" cy="76" r="25" fill="#fffdf6"/><circle cx="35" cy="45" r="18" fill="#fffdf6"/><circle cx="35" cy="21" r="13" fill="#fffdf6"/>
+      <rect x="27" y="-12" width="16" height="17" fill="#2b1c18"/><rect x="21" y="4" width="28" height="5" rx="2" fill="#2b1c18"/><rect x="27" y="-2" width="16" height="4" fill="#c3262e"/>
+      <circle cx="30" cy="18" r="1.8" fill="#2b1c18"/><circle cx="40" cy="18" r="1.8" fill="#2b1c18"/>
+      <polygon points="35,22 51,25 35,28" fill="#ee8a2a"/>
+      <rect x="20" y="31" width="30" height="7" rx="3.5" fill="#c3262e"/><rect x="41" y="34" width="7" height="18" rx="3" fill="#c3262e"/>
+      <circle cx="35" cy="50" r="2" fill="#2b1c18"/><circle cx="35" cy="60" r="2" fill="#2b1c18"/><circle cx="35" cy="76" r="2" fill="#2b1c18"/>
+    </symbol>
+    <symbol id="gift" viewBox="0 0 40 40">
+      <rect x="2" y="14" width="36" height="24" rx="2" fill="currentColor"/>
+      <rect x="0" y="9" width="40" height="8" rx="2" fill="currentColor"/>
+      <rect x="0" y="9" width="40" height="8" rx="2" fill="#fff" fill-opacity=".18"/>
+      <rect x="17" y="9" width="6" height="29" fill="#f0b94d"/>
+      <path d="M20 9C12 -1 6 4 12 8M20 9C28 -1 34 4 28 8" stroke="#f0b94d" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+  <path d="M0 170V122Q90 102 180 120T360 116T540 118T640 112V170Z" fill="#fff8ec"/>
+  <path d="M0 170V140Q120 126 240 140T480 138T640 134V170Z" fill="#f0e6d2"/>
+  <use href="#tree" x="14" y="52" width="56" height="78"/>
+  <use href="#tree" x="64" y="82" width="38" height="52"/>
+  <use href="#snowman" x="270" y="46" width="76" height="130"/>
+  <use href="#gift" x="372" y="104" width="34" height="34" style="color:#c3262e"/>
+  <use href="#gift" x="398" y="116" width="26" height="26" style="color:#1d5a3c"/>
+  <use href="#gift" x="150" y="108" width="30" height="30" style="color:#3a78c9"/>
+  <use href="#tree" x="520" y="50" width="58" height="82"/>
+  <use href="#tree" x="574" y="84" width="40" height="56"/>
+  <use href="#tree" x="470" y="92" width="30" height="42"/>
+</svg>
+</div>
+<div class="ground" aria-hidden="true"></div>
+</main>
+
+<script>
+(function(){
+  var API='https://aanfbaakizfjonhxqglt.supabase.co/rest/v1/rpc/';
+  var KEY='sb_publishable_v7WkpBPOxebF9eqavuPUUw_ozmSauhz'; // clé publique, sans accès aux tables
+  var $=function(id){return document.getElementById(id);};
+  function show(id,on){$(id).classList.toggle('hidden',!on);}
+  function el(tag,cls,text){var e=document.createElement(tag); if(cls)e.className=cls; if(text!=null)e.textContent=text; return e;}
+  function say(id,text,cls){var e=$(id); e.className=cls||''; e.textContent=text||'';}
+  function rpc(fn,args){
+    return fetch(API+fn,{method:'POST',cache:'no-store',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args)})
+      .then(function(r){
+        return r.json().catch(function(){return null;}).then(function(d){
+          if(r.ok) return d;
+          var e=new Error(d&&(d.code==='P0001'||d.code==='42501')?d.message:'Ça n’a pas marché. Réessaie dans un instant.');
+          e.code=d&&d.code; throw e;
+        });
+      },function(){throw new Error('Pas de connexion. Vérifie ton réseau et réessaie.');});
+  }
+  function busy(btn,p){btn.disabled=true; return p.then(function(v){btn.disabled=false;return v;},function(e){btn.disabled=false;throw e;});}
+  function fmtDate(d){
+    var p=String(d||'').split('-'); if(p.length!==3) return d||'';
+    return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  }
+  /* accepte le lien entier ou le seul jeton */
+  function tokenOf(s){var m=String(s||'').trim().match(/(?:^|#)([0-9a-f]{24})\/?$/i); return m?m[1].toLowerCase():'';}
+
+  /* ---------- participant ---------- */
+  var token='', seq=0;
+  function reset(){['loadCard','codeCard','result','wishCard','retry'].forEach(function(i){show(i,false);});
+    $('result').textContent=''; $('myWishes').textContent=''; $('wishForm').reset(); say('wMsg'); say('tokErr');}
+  function invalid(){reset(); show('codeCard',true); say('tokErr','Ce lien n’est pas valide. Vérifie que tu l’as ouvert en entier.','err');}
+  function items(ul,list,removable){
+    ul.textContent='';
+    list.forEach(function(w){
+      var li=el('li'), d=el('div'); d.appendChild(el('b','',w.text)); if(w.notes) d.appendChild(el('small','',w.notes)); li.appendChild(d);
+      if(removable){var x=el('button','x','×'); x.type='button'; x.setAttribute('aria-label','Supprimer « '+w.text+' »');
+        x.onclick=function(){
+          if(!confirm('Supprimer cette idée ?')) return;
+          var t=token;
+          busy(x,rpc('delete_wish',{p_token:t,p_id:w.id})).then(function(l){ if(t!==token)return; if(!l)return invalid(); items($('myWishes'),l,true); say('wMsg'); })
+            .catch(function(e){say('wMsg',e.message,'err');});
+        };
+        li.appendChild(x);}
+      ul.appendChild(li);
+    });
+  }
+  function render(me){
+    var box=$('result'); box.textContent=''; show('loadCard',false); show('result',true); show('wishCard',true);
+    box.appendChild(el('p','','Salut '+me.name+' !'+(me.is_test?' (essai)':'')));
+    if(me.receiver){
+      box.appendChild(el('p','','Tu offres un cadeau à…'));
+      box.appendChild(el('div','big',me.receiver));
+      var th=el('div','theirs'); th.id='theirs'; th.appendChild(el('h2','','Sa liste au Père Noël'));
+      if(me.receiver_wishes.length){var ul=el('ul','wishes'); ul.id='theirList'; items(ul,me.receiver_wishes,false); th.appendChild(ul);}
+      else th.appendChild(el('p','hint','Rien pour l’instant. Reviens voir plus tard avec le même lien.'));
+      box.appendChild(th);
+      box.appendChild(el('p','hint','Chut… personne d’autre ne doit le savoir !'));
+    }else{
+      box.appendChild(el('p','ok','Le tirage n’a pas encore eu lieu. Reviens plus tard avec le même lien.'));
+      box.appendChild(el('p','hint','En attendant, tu peux déjà remplir ta liste.'));
+    }
+    items($('myWishes'),me.wishes,true);
+  }
+  /* quiet : rafraîchissement au retour sur la page, sans effacer la saisie ni relancer les confettis */
+  function open(t,quiet){
+    token=t; var mine=++seq;
+    if(!quiet){reset(); show('loadCard',true); say('loadMsg','Chargement…');}
+    rpc('get_me',{p_token:t}).then(function(me){
+      if(mine!==seq) return;
+      if(!me) return invalid();
+      render(me);
+      if(!quiet&&me.receiver&&window.__confetti) window.__confetti();
+    }).catch(function(e){
+      if(mine!==seq||quiet) return;
+      say('loadMsg',e.message,'err'); show('retry',true);
+    });
+  }
+  $('retry').onclick=function(){open(token);};
+  $('codeCard').onsubmit=function(ev){
+    ev.preventDefault();
+    var t=tokenOf($('tokIn').value); if(!t) return invalid();
+    if(location.hash==='#'+t) open(t); else location.hash=t;
+  };
+  $('wishForm').onsubmit=function(ev){
+    ev.preventDefault();
+    var text=$('wText').value.trim(), t=token; if(!text) return say('wMsg','Écris ton idée.','err');
+    busy($('wAdd'),rpc('add_wish',{p_token:t,p_text:text,p_notes:$('wNotes').value})).then(function(l){
+      if(t!==token) return; if(!l) return invalid();
+      items($('myWishes'),l,true); $('wishForm').reset(); say('wMsg','Ajouté à ta liste ✓','ok');
+    }).catch(function(e){say('wMsg',e.message,'err');});
+  };
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='visible'&&token&&!$('result').classList.contains('hidden')&&!$('viewP').classList.contains('hidden')) open(token,true);
+  });
+
+  /* ---------- organisateur ---------- */
+  var secret='', data=null;
+  function stored(v){try{ if(v===undefined) return sessionStorage.getItem('ss-admin')||''; sessionStorage.setItem('ss-admin',v);}catch(e){} return '';}
+  function load(){return rpc('admin_list',{p_secret:secret}).then(function(d){data=d; stored(secret); show('loginCard',false); show('admin',true); paint();});}
+  function loginFail(e){if(e.code==='42501'){secret=''; stored('');} show('admin',false); show('loginCard',true); say('loginErr',e.message,'err');}
+  $('loginCard').onsubmit=function(ev){ev.preventDefault(); secret=$('secret').value.trim().toLowerCase(); say('loginErr'); load().then(function(){$('secret').value='';}).catch(loginFail);};
+  function link(p){return location.origin+location.pathname+'#'+p.token;}
+  function message(p){
+    return 'Salut '+p.name+' ! Voici ton Secret Santa. Ouvre ce lien pour découvrir à qui tu offres un cadeau : '+link(p)+
+      ' . Budget : '+data.budget+'. À offrir pour le '+fmtDate(data.event_date)+'. Garde le secret !';
+  }
+  function card(p){
+    var box=el('div','person'), head=el('div','who');
+    head.appendChild(el('strong','',p.name+(p.partner&&!p.is_test?' (avec '+p.partner+')':'')));
+    if(!p.is_test){var x=el('button','x','×'); x.type='button'; x.setAttribute('aria-label','Retirer '+p.name);
+      x.onclick=function(){
+        if(!confirm('Retirer '+p.name+' ? Sa liste sera effacée.')) return;
+        change('admin_remove',{p_id:p.id},x,'addMsg');
+      };
+      head.appendChild(x);}
+    box.appendChild(head);
+    var acts=el('div','acts'), copy=el('button','btn alt sm','Copier le message'); copy.type='button';
+    copy.onclick=function(){
+      var text=message(p);
+      function done(){copy.textContent='Copié ✓'; setTimeout(function(){copy.textContent='Copier le message';},1800);}
+      function manual(){var t=el('div','tok',text); box.appendChild(t); copy.textContent='Copie le texte ci-dessous';}
+      if(navigator.clipboard) navigator.clipboard.writeText(text).then(done,manual); else manual();
+    };
+    var wa=el('a','btn sm green','WhatsApp'); wa.href='https://wa.me/?text='+encodeURIComponent(message(p)); wa.target='_blank'; wa.rel='noopener noreferrer';
+    acts.appendChild(copy); acts.appendChild(wa);
+    if(p.is_test){var o=el('a','btn sm alt','Ouvrir'); o.href=link(p); o.target='_blank'; o.rel='noopener'; acts.appendChild(o);}
+    box.appendChild(acts); return box;
+  }
+  function paint(){
+    var real=data.people.filter(function(p){return !p.is_test;});
+    say('drawState',data.drawn?'Tirage fait pour '+real.length+' personnes. Ne le relance pas si des liens sont déjà partis.':real.length+' participants. Tirage pas encore lancé : envoie les liens après.',data.drawn?'ok':'');
+    $('draw').textContent=data.drawn?'Refaire le tirage':'Lancer le tirage';
+    $('draw').className=data.drawn?'btn alt wide':'btn green wide';
+    $('people').textContent=''; $('tests').textContent='';
+    data.people.forEach(function(p){$(p.is_test?'tests':'people').appendChild(card(p));});
+    var sel=$('partner'); sel.textContent=''; sel.appendChild(new Option('Personne',''));
+    real.filter(function(p){return !p.partner;}).forEach(function(p){sel.appendChild(new Option(p.name,p.id));});
+  }
+  /* ajout / retrait : la base refuse tant qu'on n'a pas confirmé l'annulation d'un tirage existant */
+  function change(fn,args,btn,msg,after){
+    args.p_secret=secret; say(msg);
+    busy(btn,rpc(fn,args).then(function(r){
+      if(r.ok) return r;
+      if(!confirm('Le tirage est déjà fait. Cette modification l’ANNULE : il faudra le relancer et chacun aura peut-être une autre personne. Continuer ?')) return null;
+      args.p_reset=true; return rpc(fn,args);
+    })).then(function(r){ if(!r) return; if(after) after(); return load(); }).catch(function(e){say(msg,e.message,'err');});
+  }
+  $('addForm').onsubmit=function(ev){
+    ev.preventDefault();
+    change('admin_add',{p_name:$('newName').value,p_partner:+$('partner').value||null},ev.target.querySelector('button'),'addMsg',function(){$('addForm').reset();});
+  };
+  $('draw').onclick=function(){
+    var redo=data.drawn;
+    if(!confirm(redo?'Un tirage existe déjà. Le refaire change les destinataires, y compris pour ceux qui ont déjà ouvert leur lien. Refaire quand même ?':'Lancer le tirage maintenant ?')) return;
+    say('drawMsg');
+    busy($('draw'),rpc('admin_draw',{p_secret:secret,p_redo:redo})).then(function(r){
+      return load().then(function(){say('drawMsg',r.ok?'OK, '+r.count+' tirés.':'Un tirage existe déjà.',r.ok?'ok':'err');});
+    }).catch(function(e){say('drawMsg',e.message,'err');});
+  };
+
+  /* ---------- routage : #<jeton> = participant, #admin = organisateur ---------- */
+  function route(){
+    var h=(location.hash||'').slice(1), adm=h==='admin';
+    show('viewP',!adm); show('viewO',adm); window.scrollTo(0,0);
+    if(adm){ seq++; token=''; secret=secret||stored(); if(secret) load().catch(loginFail); return; }
+    if(!h){ seq++; token=''; reset(); show('codeCard',true); return; }
+    var t=tokenOf(h); if(t) open(t); else { seq++; token=''; invalid(); }
+  }
+  addEventListener('hashchange',route);
+  route();
+})();
+</script>
+<script>
+(function(){
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function fit(c){c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio;}
+  var s=document.getElementById('snow'),sc=s.getContext('2d'),flakes=[];
+  function initSnow(){
+    fit(s);flakes=[];var n=Math.min(90,Math.floor(innerWidth/9));
+    for(var i=0;i<n;i++)flakes.push({x:Math.random()*s.width,y:Math.random()*s.height,r:(1+Math.random()*2.6)*devicePixelRatio,v:(.3+Math.random()*.9)*devicePixelRatio,d:Math.random()*6.28});
+  }
+  function drawSnow(still){
+    sc.clearRect(0,0,s.width,s.height);sc.fillStyle='rgba(255,255,255,.8)';
+    flakes.forEach(function(f){
+      if(!still){f.y+=f.v;f.d+=.01;f.x+=Math.sin(f.d)*.4*devicePixelRatio;if(f.y>s.height+5){f.y=-5;f.x=Math.random()*s.width;}}
+      sc.beginPath();sc.arc(f.x,f.y,f.r,0,6.28);sc.fill();
+    });
+    if(!still)requestAnimationFrame(function(){drawSnow(false);});
+  }
+  initSnow();drawSnow(reduce);
+  addEventListener('resize',function(){initSnow();if(reduce)drawSnow(true);});
+
+  var c=document.getElementById('confetti'),cc=c.getContext('2d'),bits=[],run=false;
+  var cols=['#f0b94d','#c3262e','#62c48f','#7db7ff','#fff8ec'];
+  function frame(){
+    cc.clearRect(0,0,c.width,c.height);
+    bits.forEach(function(b){b.vy+=.12*devicePixelRatio;b.x+=b.vx;b.y+=b.vy;b.a+=b.va;b.life--;
+      cc.save();cc.translate(b.x,b.y);cc.rotate(b.a);cc.globalAlpha=Math.max(0,Math.min(1,b.life/40));cc.fillStyle=b.c;
+      cc.fillRect(-b.w/2,-b.h/2,b.w,b.h);cc.restore();});
+    bits=bits.filter(function(b){return b.life>0&&b.y<c.height+20;});
+    if(bits.length)requestAnimationFrame(frame);else{run=false;cc.clearRect(0,0,c.width,c.height);}
+  }
+  window.__confetti=function(){
+    if(reduce)return;
+    fit(c);var d=devicePixelRatio,cx=c.width/2,cy=c.height*0.42;
+    for(var i=0;i<140;i++){var a=Math.random()*6.28,sp=(3+Math.random()*7)*d;
+      bits.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-4*d,w:(5+Math.random()*6)*d,h:(3+Math.random()*5)*d,a:Math.random()*6.28,va:(Math.random()-.5)*.4,c:cols[i%cols.length],life:90+Math.random()*80});}
+    if(!run){run=true;requestAnimationFrame(frame);}
+  };
+})();
+</script>
+</body>
+</html>
