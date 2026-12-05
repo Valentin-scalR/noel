@@ -6,6 +6,13 @@
 <title>Secret Santa</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Secret Santa des Moumouilles 🎅">
+<meta property="og:description" content="Découvre à qui tu offres un cadeau. Chut, c’est un secret !">
+<meta property="og:image" content="https://valentin-scalr.github.io/noel/apercu.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
@@ -403,10 +410,10 @@
       };
       head.appendChild(x);}
     box.appendChild(head);
-    var acts=el('div','acts'), copy=el('button','btn alt sm','Copier le message'); copy.type='button';
+    var acts=el('div','acts'), copy=el('button','btn alt sm','Copier'); copy.type='button';
     copy.onclick=function(){
       var text=message(p);
-      function done(){copy.textContent='Copié ✓'; setTimeout(function(){copy.textContent='Copier le message';},1800);}
+      function done(){copy.textContent='Copié ✓'; setTimeout(function(){copy.textContent='Copier';},1800);}
       function manual(){var t=el('div','tok',text); box.appendChild(t); copy.textContent='Copie le texte ci-dessous';}
       if(navigator.clipboard) navigator.clipboard.writeText(text).then(done,manual); else manual();
     };
@@ -415,6 +422,12 @@
     if(navigator.share){send=el('button','btn sm green','Envoyer'); send.type='button'; send.onclick=function(){navigator.share({text:message(p)}).catch(function(){});};}
     else{send=el('a','btn sm green','WhatsApp'); send.href='https://wa.me/?text='+encodeURIComponent(message(p)); send.target='_blank'; send.rel='noopener noreferrer';}
     acts.appendChild(send); acts.appendChild(copy);
+    /* repère « envoyé », mémorisé sur le téléphone de l'organisateur */
+    var key='ss-envoye-'+p.id, mark=el('button','btn alt sm'); mark.type='button';
+    var sent=false; try{sent=localStorage.getItem(key)==='1';}catch(e){}
+    function showSent(){mark.textContent=sent?'✓ Envoyé':'Envoyé ?'; mark.setAttribute('aria-pressed',sent); mark.style.background=sent?'var(--gold)':''; mark.style.borderColor=sent?'var(--gold)':''; mark.style.color=sent?'#2b1d00':'';}
+    mark.onclick=function(){sent=!sent; try{if(sent) localStorage.setItem(key,'1'); else localStorage.removeItem(key);}catch(e){} showSent();};
+    showSent(); acts.appendChild(mark);
     if(p.is_test){var o=el('a','btn sm alt','Ouvrir'); o.href=link(p); o.target='_blank'; o.rel='noopener'; acts.appendChild(o);}
     box.appendChild(acts); return box;
   }
