@@ -108,6 +108,11 @@
   .who{display:flex;justify-content:space-between;align-items:center;gap:8px}
   .theirs{margin:16px 0 12px;padding-top:10px;border-top:2px dashed var(--gold);text-align:left}
   .theirs h2{text-align:center}
+  .giftbox{display:block;width:110px;height:110px;margin:12px auto 4px;color:var(--berry);overflow:visible;transform-origin:50% 90%}
+  .rolling .giftbox{animation:shake .16s linear infinite,swell 2.8s cubic-bezier(.5,0,1,1) forwards}
+  @keyframes shake{0%,100%{rotate:-7deg}50%{rotate:7deg}}
+  @keyframes swell{to{scale:1.45}}
+  @media (prefers-reduced-motion:reduce){.rolling .giftbox{animation:none}}
 </style>
 
 </head>
@@ -272,8 +277,32 @@
   function tokenOf(s){var m=String(s||'').trim().match(/(?:^|#)([0-9a-f]{24})\/?$/i); return m?m[1].toLowerCase():'';}
 
   /* ---------- participant ---------- */
-  var token='', seq=0;
-  function reset(){['loadCard','codeCard','result','wishCard','retry'].forEach(function(i){show(i,false);});
+  var token='', seq=0, shown='', timer=0, audio=null;
+  /* déjà découvert sur ce téléphone : affichage direct ensuite (les comptes d'essai rejouent à chaque ouverture) */
+  function seen(me){
+    if(shown===token+'|'+me.receiver) return true;
+    if(me.is_test) return false;
+    try{return localStorage.getItem('ss-vu-'+token)===me.receiver;}catch(e){return false;}
+  }
+  /* roulement de tambour puis boum, synthétisés : aucun fichier son */
+  function drumroll(sec){
+    try{
+      var A=window.AudioContext||window.webkitAudioContext; audio=new A(); if(audio.resume) audio.resume();
+      var a=audio, t0=a.currentTime+.05, noise=a.createBuffer(1,a.sampleRate*1.5,a.sampleRate), d=noise.getChannelData(0);
+      for(var i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+      var hit=function(t,vol,len,type,freq){
+        var s=a.createBufferSource(), fl=a.createBiquadFilter(), g=a.createGain(); s.buffer=noise; fl.type=type; fl.frequency.value=freq;
+        g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+len); s.connect(fl); fl.connect(g); g.connect(a.destination); s.start(t); s.stop(t+len);
+      };
+      for(var t=0;t<sec;t+=.048) hit(t0+t,.12+.45*t/sec,.07,'bandpass',900+Math.random()*500);
+      var o=a.createOscillator(), g=a.createGain(), end=t0+sec;
+      o.frequency.setValueAtTime(150,end); o.frequency.exponentialRampToValueAtTime(40,end+.5);
+      g.gain.setValueAtTime(.9,end); g.gain.exponentialRampToValueAtTime(.001,end+.7); o.connect(g); g.connect(a.destination); o.start(end); o.stop(end+.7);
+      hit(end,.5,1.4,'highpass',5000);
+    }catch(e){}
+  }
+  function hush(){clearTimeout(timer); timer=0; if(audio){try{audio.close();}catch(e){} audio=null;}}
+  function reset(){hush(); $('result').classList.remove('rolling'); ['loadCard','codeCard','result','wishCard','retry'].forEach(function(i){show(i,false);});
     $('result').textContent=''; $('myWishes').textContent=''; $('wishForm').reset(); say('wMsg'); say('tokErr');}
   function invalid(){reset(); show('codeCard',true); say('tokErr','Ce lien n’est pas valide. Vérifie que tu l’as ouvert en entier.','err');}
   function items(ul,list,removable){
@@ -292,7 +321,13 @@
     });
   }
   function render(me){
-    var box=$('result'); box.textContent=''; show('loadCard',false); show('result',true); show('wishCard',true);
+    show('loadCard',false); show('result',true); show('wishCard',true);
+    paint1(me);
+    items($('myWishes'),me.wishes,true);
+  }
+  function paint1(me){
+    var box=$('result'); box.textContent=''; box.classList.remove('rolling');
+    if(me.receiver&&!seen(me)) return teaser(box,me);
     box.appendChild(el('p','','Salut '+me.name+' !'+(me.is_test?' (essai)':'')));
     if(me.receiver){
       box.appendChild(el('p','','Tu offres un cadeau à…'));
@@ -306,7 +341,20 @@
       box.appendChild(el('p','ok','Le tirage n’a pas encore eu lieu. Reviens plus tard avec le même lien.'));
       box.appendChild(el('p','hint','En attendant, tu peux déjà remplir ta liste.'));
     }
-    items($('myWishes'),me.wishes,true);
+  }
+  function teaser(box,me){
+    box.appendChild(el('p','','Salut '+me.name+' !'+(me.is_test?' (essai)':'')));
+    var g=el('div'); g.innerHTML='<svg class="giftbox" viewBox="0 -4 40 44" aria-hidden="true" style="color:#c3262e"><use href="#gift"/></svg>'; box.appendChild(g);
+    var msg=el('p','','Ton Secret Santa est prêt…'); box.appendChild(msg);
+    var b=el('button','btn wide','Découvrir à qui j’offre un cadeau'); b.type='button'; b.id='reveal'; box.appendChild(b);
+    b.onclick=function(){
+      var t=token, sec=2.8; b.classList.add('hidden'); msg.textContent='Roulement de tambour… 🥁'; box.classList.add('rolling'); drumroll(sec);
+      timer=setTimeout(function(){
+        timer=0; shown=t+'|'+me.receiver;
+        if(!me.is_test){try{localStorage.setItem('ss-vu-'+t,me.receiver);}catch(e){}}
+        paint1(me); if(window.__confetti) window.__confetti(); open(t,true);
+      },sec*1000);
+    };
   }
   /* quiet : rafraîchissement au retour sur la page, sans effacer la saisie ni relancer les confettis */
   function open(t,quiet){
@@ -316,7 +364,7 @@
       if(mine!==seq) return;
       if(!me) return invalid();
       render(me);
-      if(!quiet&&me.receiver&&window.__confetti) window.__confetti();
+      if(!quiet&&me.receiver&&seen(me)&&window.__confetti) window.__confetti();
     }).catch(function(e){
       if(mine!==seq||quiet) return;
       say('loadMsg',e.message,'err'); show('retry',true);
@@ -337,7 +385,7 @@
     }).catch(function(e){say('wMsg',e.message,'err');});
   };
   document.addEventListener('visibilitychange',function(){
-    if(document.visibilityState==='visible'&&token&&!$('result').classList.contains('hidden')&&!$('viewP').classList.contains('hidden')) open(token,true);
+    if(document.visibilityState==='visible'&&!timer&&token&&!$('result').classList.contains('hidden')&&!$('viewP').classList.contains('hidden')) open(token,true);
   });
 
   /* ---------- organisateur ---------- */
