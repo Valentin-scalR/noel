@@ -271,7 +271,7 @@
   }
   function busy(btn,p){btn.disabled=true; return p.then(function(v){btn.disabled=false;return v;},function(e){btn.disabled=false;throw e;});}
   /* accepte le lien entier ou le seul jeton */
-  function tokenOf(s){var m=String(s||'').trim().match(/(?:^|#)([0-9a-f]{24})\/?$/i); return m?m[1].toLowerCase():'';}
+  function tokenOf(s){var m=String(s||'').trim().match(/(?:^|#)([a-z2-9]{10})\/?$/i); return m?m[1].toLowerCase():'';}
 
   /* ---------- participant ---------- */
   var token='', mine='', seq=0, shown='', timer=0, audio=null;
