@@ -114,6 +114,7 @@
   @keyframes swell{to{scale:1.45}}
   @media (prefers-reduced-motion:reduce){.rolling .giftbox{animation:none}}
   .reveal{transform:none}
+  .reveal .hoho{font:700 34px/1.1 var(--display);color:var(--berry);margin:0 0 4px}
 </style>
 
 </head>
@@ -313,6 +314,7 @@
   function paint1(me){
     var box=$('result'); box.textContent=''; box.classList.remove('rolling');
     if(me.receiver&&!seen(me)) return teaser(box,me);
+    box.appendChild(el('p','hoho','Ho ho ho ! 🎅'));
     box.appendChild(el('p','','Salut '+me.name+' !'+(me.is_test?' (essai)':'')));
     if(me.receiver){
       box.appendChild(el('p','','Tu offres un cadeau à…'));
@@ -328,9 +330,10 @@
     }
   }
   function teaser(box,me){
+    box.appendChild(el('p','hoho','Ho ho ho ! 🎅'));
     box.appendChild(el('p','','Salut '+me.name+' !'+(me.is_test?' (essai)':'')));
     var g=el('div'); g.innerHTML='<svg class="giftbox" viewBox="0 -4 40 44" aria-hidden="true" style="color:#c3262e"><use href="#gift"/></svg>'; box.appendChild(g);
-    var msg=el('p','','Ton Secret Santa est prêt…'); box.appendChild(msg);
+    var msg=el('p','','Le Père Noël a une mission secrète pour toi…'); box.appendChild(msg);
     var b=el('button','btn wide','Découvrir à qui j’offre un cadeau'); b.type='button'; b.id='reveal'; box.appendChild(b);
     drum();
     b.onclick=function(){
