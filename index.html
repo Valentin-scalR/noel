@@ -270,10 +270,6 @@
       },function(){throw new Error('Pas de connexion. Vérifie ton réseau et réessaie.');});
   }
   function busy(btn,p){btn.disabled=true; return p.then(function(v){btn.disabled=false;return v;},function(e){btn.disabled=false;throw e;});}
-  function fmtDate(d){
-    var p=String(d||'').split('-'); if(p.length!==3) return d||'';
-    return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  }
   /* accepte le lien entier ou le seul jeton */
   function tokenOf(s){var m=String(s||'').trim().match(/(?:^|#)([0-9a-f]{24})\/?$/i); return m?m[1].toLowerCase():'';}
 
@@ -389,8 +385,7 @@
   $('loginCard').onsubmit=function(ev){ev.preventDefault(); secret=$('secret').value.replace(/\s/g,'').toLowerCase(); say('loginErr'); load().then(function(){$('secret').value='';}).catch(loginFail);};
   function link(p){return location.origin+location.pathname+'#'+p.token;}
   function message(p){
-    return 'Salut '+p.name+' ! Voici ton Secret Santa. Ouvre ce lien pour découvrir à qui tu offres un cadeau : '+link(p)+
-      ' . Budget : '+data.budget+'. À offrir pour le '+fmtDate(data.event_date)+'. Garde le secret !';
+    return 'Salut '+p.name+' ! Voici ton Secret Santa. Ouvre ce lien pour découvrir à qui tu offres un cadeau : '+link(p)+' . Garde le secret !';
   }
   function card(p){
     var box=el('div','person'), head=el('div','who');
