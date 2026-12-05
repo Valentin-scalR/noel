@@ -526,7 +526,7 @@
   function plan(ms){clearTimeout(next); next=setTimeout(passe,ms);}
   /* jamais pendant le roulement de tambour, ni dans l'espace organisateur, ni onglet caché */
   function libre(){return document.visibilityState==='visible'&&location.hash!=='#admin'&&!document.querySelector('.rolling');}
-  function passe(){ if(libre()){box.className=''; void box.offsetWidth; box.className='vol v'+(tour++%3+1); plan(window.__traineauDelai||30000);} else plan(8000); }
+  function passe(){ if(libre()){box.className=''; void box.offsetWidth; box.className='vol v'+(tour++%3+1); plan(window.__traineauDelai||10000);} else plan(8000); }
   document.addEventListener('click',function(e){if(e.target&&(e.target.id==='reveal'||(e.target.getAttribute&&e.target.getAttribute('href')==='#admin'))) box.className='';},true);
   plan(1200);
 })();
