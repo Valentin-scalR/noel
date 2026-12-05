@@ -391,7 +391,7 @@
   $('loginCard').onsubmit=function(ev){ev.preventDefault(); secret=$('secret').value.replace(/\s/g,'').toLowerCase(); say('loginErr'); load().then(function(){$('secret').value='';}).catch(loginFail);};
   function link(p){return location.origin+location.pathname+'#'+p.token;}
   function message(p){
-    return 'Salut '+p.name+' ! Voici ton Secret Santa. Ouvre ce lien pour découvrir à qui tu offres un cadeau : '+link(p)+' . Garde le secret !';
+    return 'Salut '+p.name+' ! Voici ton Secret Santa. Ouvre ce lien pour découvrir à qui tu offres un cadeau : '+link(p)+' . Garde le secret !\n\nPS : ce lien est confidentiel et propre à toi, ne le partage avec personne.';
   }
   function card(p){
     var box=el('div','person'), head=el('div','who');
@@ -526,7 +526,7 @@
   function plan(ms){clearTimeout(next); next=setTimeout(passe,ms);}
   /* jamais pendant le roulement de tambour, ni dans l'espace organisateur, ni onglet caché */
   function libre(){return document.visibilityState==='visible'&&location.hash!=='#admin'&&!document.querySelector('.rolling');}
-  function passe(){ if(libre()){box.className=''; void box.offsetWidth; box.className='vol v'+(tour++%3+1); plan(window.__traineauDelai||10000);} else plan(8000); }
+  function passe(){ if(libre()){box.className=''; void box.offsetWidth; box.className='vol v'+(tour++%3+1); plan(window.__traineauDelai||(tour%3?15000:43000));} else plan(8000); }
   document.addEventListener('click',function(e){if(e.target&&(e.target.id==='reveal'||(e.target.getAttribute&&e.target.getAttribute('href')==='#admin'))) box.className='';},true);
   plan(1200);
 })();
