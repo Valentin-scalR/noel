@@ -162,12 +162,12 @@
         <div id="wMsg" role="status" style="margin-top:8px"></div>
       </form>
     </div>
-    <a class="ghost" href="#admin" aria-label="Espace organisateur">·</a>
+    <a class="btn alt wide hidden" id="orgBtn" href="#admin" style="text-align:center;background:var(--paper)">⚙️ Espace organisateur</a>
   </section>
 
   <!-- ORGANISATEUR -->
   <section id="viewO" class="hidden">
-    <a class="back" href="#">← Retour à l'accueil</a>
+    <a class="back" id="back" href="#">← Retour</a>
     <form class="card" id="loginCard">
       <h2>Espace organisateur</h2>
       <label for="secret">Mot de passe organisateur</label>
@@ -278,7 +278,7 @@
   function tokenOf(s){var m=String(s||'').trim().match(/(?:^|#)([0-9a-f]{24})\/?$/i); return m?m[1].toLowerCase():'';}
 
   /* ---------- participant ---------- */
-  var token='', seq=0, shown='', timer=0, audio=null;
+  var token='', mine='', seq=0, shown='', timer=0, audio=null;
   /* déjà découvert sur ce téléphone : affichage direct ensuite (les comptes d'essai rejouent à chaque ouverture) */
   function seen(me){
     if(shown===token+'|'+me.receiver) return true;
@@ -289,7 +289,7 @@
   var HIT=2700;
   function drum(){if(!audio){audio=new Audio('tambour.wav'); audio.preload='auto';} return audio;}
   function hush(){clearTimeout(timer); timer=0; if(audio){audio.onplaying=null; audio.pause(); audio=null;}}
-  function reset(){hush(); $('result').classList.remove('rolling'); ['loadCard','codeCard','result','wishCard','retry'].forEach(function(i){show(i,false);});
+  function reset(){hush(); $('result').classList.remove('rolling'); ['loadCard','codeCard','result','wishCard','retry','orgBtn'].forEach(function(i){show(i,false);});
     $('result').textContent=''; $('myWishes').textContent=''; $('wishForm').reset(); say('wMsg'); say('tokErr');}
   function invalid(){reset(); show('codeCard',true); say('tokErr','Ce lien n’est pas valide. Vérifie que tu l’as ouvert en entier.','err');}
   function items(ul,list,removable){
@@ -311,6 +311,8 @@
     show('loadCard',false); show('result',true); show('wishCard',true);
     paint1(me);
     items($('myWishes'),me.wishes,true);
+    /* bouton réservé au lien de l'organisateur : son jeton ouvre l'espace sans mot de passe */
+    mine=me.organizer?token:''; show('orgBtn',!!mine);
   }
   function paint1(me){
     var box=$('result'); box.textContent=''; box.classList.remove('rolling');
@@ -349,15 +351,15 @@
   }
   /* quiet : rafraîchissement au retour sur la page, sans effacer la saisie ni relancer les confettis */
   function open(t,quiet){
-    token=t; var mine=++seq;
+    token=t; var call=++seq;
     if(!quiet){reset(); show('loadCard',true); say('loadMsg','Chargement…');}
     rpc('get_me',{p_token:t}).then(function(me){
-      if(mine!==seq) return;
+      if(call!==seq) return;
       if(!me) return invalid();
       render(me);
       if(!quiet&&me.receiver&&seen(me)&&window.__confetti) window.__confetti();
     }).catch(function(e){
-      if(mine!==seq||quiet) return;
+      if(call!==seq||quiet) return;
       say('loadMsg',e.message,'err'); show('retry',true);
     });
   }
@@ -384,7 +386,7 @@
   function stored(v){try{ if(v===undefined) return sessionStorage.getItem('ss-admin')||''; sessionStorage.setItem('ss-admin',v);}catch(e){} return '';}
   function load(){return rpc('admin_list',{p_secret:secret}).then(function(d){data=d; stored(secret); show('loginCard',false); show('admin',true); paint();});}
   function loginFail(e){if(e.code==='42501'){secret=''; stored('');} show('admin',false); show('loginCard',true); say('loginErr',e.message,'err');}
-  $('loginCard').onsubmit=function(ev){ev.preventDefault(); secret=$('secret').value.trim().toLowerCase(); say('loginErr'); load().then(function(){$('secret').value='';}).catch(loginFail);};
+  $('loginCard').onsubmit=function(ev){ev.preventDefault(); secret=$('secret').value.replace(/\s/g,'').toLowerCase(); say('loginErr'); load().then(function(){$('secret').value='';}).catch(loginFail);};
   function link(p){return location.origin+location.pathname+'#'+p.token;}
   function message(p){
     return 'Salut '+p.name+' ! Voici ton Secret Santa. Ouvre ce lien pour découvrir à qui tu offres un cadeau : '+link(p)+
@@ -448,7 +450,7 @@
   function route(){
     var h=(location.hash||'').slice(1), adm=h==='admin';
     show('viewP',!adm); show('viewO',adm); window.scrollTo(0,0);
-    if(adm){ seq++; token=''; secret=secret||stored(); if(secret) load().catch(loginFail); return; }
+    if(adm){ seq++; token=''; $('back').href='#'+mine; secret=mine||secret||stored(); if(secret) load().catch(loginFail); return; }
     if(!h){ seq++; token=''; reset(); show('codeCard',true); return; }
     var t=tokenOf(h); if(t) open(t); else { seq++; token=''; invalid(); }
   }
