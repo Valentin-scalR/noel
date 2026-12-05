@@ -409,8 +409,11 @@
       function manual(){var t=el('div','tok',text); box.appendChild(t); copy.textContent='Copie le texte ci-dessous';}
       if(navigator.clipboard) navigator.clipboard.writeText(text).then(done,manual); else manual();
     };
-    var wa=el('a','btn sm green','WhatsApp'); wa.href='https://wa.me/?text='+encodeURIComponent(message(p)); wa.target='_blank'; wa.rel='noopener noreferrer';
-    acts.appendChild(copy); acts.appendChild(wa);
+    /* menu de partage du téléphone : on y choisit l'appli (WhatsApp, WhatsApp Business, SMS…). Sinon, lien WhatsApp. */
+    var send;
+    if(navigator.share){send=el('button','btn sm green','Envoyer'); send.type='button'; send.onclick=function(){navigator.share({text:message(p)}).catch(function(){});};}
+    else{send=el('a','btn sm green','WhatsApp'); send.href='https://wa.me/?text='+encodeURIComponent(message(p)); send.target='_blank'; send.rel='noopener noreferrer';}
+    acts.appendChild(send); acts.appendChild(copy);
     if(p.is_test){var o=el('a','btn sm alt','Ouvrir'); o.href=link(p); o.target='_blank'; o.rel='noopener'; acts.appendChild(o);}
     box.appendChild(acts); return box;
   }
